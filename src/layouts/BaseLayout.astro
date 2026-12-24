@@ -158,6 +158,13 @@ const businessSchema = {
     <slot />
 
     <script>
+      // Remember an ad click (utm_ tags / Meta's fbclid) for 30 days so a
+      // lead from any form on any page can be credited to the ad.
+      import { rememberAdTouch } from "../scripts/lead-source";
+      rememberAdTouch();
+    </script>
+
+    <script>
       // Site-wide scroll-reveal: any element carrying data-reveal,
       // data-reveal-group, or data-reveal-media is observed once and
       // gets .is-visible added the first time it nears the viewport -

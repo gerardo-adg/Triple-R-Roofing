@@ -3,6 +3,7 @@ import InteriorLayout from "../layouts/InteriorLayout.astro";
 import Button from "../components/Button.astro";
 import ResponsiveImage from "../components/ResponsiveImage.astro";
 import contactPhoto from "../assets/media/photo-contact-tile-repair.jpg";
+import { TRACKING_PARAMS } from "../scripts/lead-source";
 
 // Netlify Forms detects this form at deploy time from the static HTML
 // (data-netlify + the hidden form-name field) - no backend code needed
@@ -70,6 +71,10 @@ const SERVICE_GROUPS = [
           class="contact-form"
         >
           <input type="hidden" name="form-name" value="contact" />
+          <!-- Where the lead came from (see src/scripts/lead-source.ts).
+               lead_source first so it heads Netlify's notification. -->
+          <input type="hidden" name="lead_source" value="" />
+          {TRACKING_PARAMS.map((name) => <input type="hidden" name={name} value="" />)}
           <p class="contact-form__honeypot" aria-hidden="true">
             <label>
               Leave this field blank
@@ -165,6 +170,16 @@ const SERVICE_GROUPS = [
 </InteriorLayout>
 
 <script>
+  import { fillLeadSource } from "../scripts/lead-source";
+
+  // Label the lead with where it came from - including an ad click saved
+  // on an earlier page this month (see BaseLayout).
+  const contactForm = document.querySelector<HTMLFormElement>("form.contact-form");
+  if (contactForm) {
+    fillLeadSource(contactForm);
+    contactForm.addEventListener("submit", () => fillLeadSource(contactForm));
+  }
+
   // Client-requested notice: roof replacements specifically are booked
   // out through spring - shown only for that exact option, not the whole
   // Roofing group, so a repair/tile/flat lead (no such delay) never sees
